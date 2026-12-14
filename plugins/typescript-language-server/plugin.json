@@ -1,0 +1,23 @@
+{
+  "name": "typescript-language-server",
+  "displayName": "Web Language Servers",
+  "description": "Installs TypeScript, JavaScript, and HTML language servers, plus Node.js when needed",
+  "version": "1.1.1",
+  "author": "ACS Developer",
+  "readme": "README.md",
+  "icon": "icon.png",
+  "contributes": {
+    "views": {
+      "editorDialog": [
+        {
+          "id": "ts-js-lsp-setup",
+          "title": "Web Language Setup",
+          "entry": "views/index.html",
+          "autoOpen": {
+            "when": "Promise.all([acs.fs.stat('data:.installed'),acs.fs.stat('data:node_modules/typescript/lib/tsserver.js'),acs.fs.stat('data:node_modules/.bin/typescript-language-server'),acs.fs.stat('data:node_modules/.bin/vscode-html-language-server')]).then(function(){var ts='${pluginDataDir}/node_modules/.bin/typescript-language-server';var tsserver='${pluginDataDir}/node_modules/typescript/lib/tsserver.js';var html='${pluginDataDir}/node_modules/.bin/vscode-html-language-server';return Promise.all([acs.lsp.registerServer({languageId:'typescript',extensions:['ts','tsx','mts','cts'],command:ts,args:['--stdio'],initializationOptions:{tsserver:{path:tsserver}}}),acs.lsp.registerServer({languageId:'javascript',extensions:['js','jsx','mjs','cjs'],command:ts,args:['--stdio'],initializationOptions:{tsserver:{path:tsserver}}}),acs.lsp.registerServer({languageId:'html',extensions:['html','htm'],command:html,args:['--stdio'],initializationOptions:{provideFormatter:true,embeddedLanguages:{css:true,javascript:true}}})]).then(function(){return false})}).catch(function(){return true})"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run</title>
+<script>
+(function () {
+  function applyTheme(theme) {
+    if (!theme || !theme.colorScheme) return;
+    var root = document.documentElement;
+    root.dataset.theme = theme.colorScheme;
+    var c = theme.colors;
+    if (!c) return;
+    root.style.setProperty("--bg", c.background);
+    root.style.setProperty("--bar", c.surfaceContainer);
+    root.style.setProperty("--fg", c.onBackground);
+    root.style.setProperty("--muted", c.onSurfaceVariant);
+    root.style.setProperty("--line", c.outlineVariant);
+    root.style.setProperty("--info", c.primary);
+    root.style.setProperty("--bad", c.error);
+  }
+  window.acsApplyTheme = applyTheme;
+  if (window.acsInitialTheme) applyTheme(window.acsInitialTheme);
+  else document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+})();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --bar: #f3f4f6; --fg: #1f2328; --muted: #6b7280; --line: #e2e5e9;
+  --ok: #15803d; --bad: #c62828; --warn: #b45309; --info: #2563eb;
+  --c0: #24292f; --c1: #c62828; --c2: #15803d; --c3: #9a6700;
+  --c4: #1d4ed8; --c5: #8250df; --c6: #0e7490; --c7: #6e7781;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14161a; --bar: #1c1f25; --fg: #d7dae0; --muted: #8b93a1; --line: #2a2e36;
+  --ok: #4ade80; --bad: #f87171; --warn: #fbbf24; --info: #7aa2ff;
+  --c0: #6b7280; --c1: #f87171; --c2: #4ade80; --c3: #fbbf24;
+  --c4: #7aa2ff; --c5: #c4a1ff; --c6: #5fd3e6; --c7: #d7dae0;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column;
+  background: var(--bg); color: var(--fg);
+  font: 13px/1.45 ui-monospace, "JetBrains Mono", "Roboto Mono", Menlo, Consolas, monospace;
+}
+.bar {
+  display: flex; align-items: center; gap: 10px; flex: none;
+  min-height: 38px; padding: 0 8px 0 12px;
+  background: var(--bar); border-bottom: 1px solid var(--line);
+}
+.status { display: flex; align-items: center; gap: 7px; flex: none; font-weight: 600; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+[data-s="running"] .dot { background: var(--warn); animation: pulse 1.2s ease-in-out infinite; }
+[data-s="ok"] .dot { background: var(--ok); }
+[data-s="fail"] .dot { background: var(--bad); }
+[data-s="stopped"] .dot { background: var(--warn); }
+@keyframes pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .dot { animation: none !important; } }
+.clock { color: var(--muted); flex: none; font-variant-numeric: tabular-nums; }
+.title { flex: 1; min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btns { display: flex; gap: 2px; flex: none; }
+button {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 9px;
+  background: transparent; color: var(--fg); border: 0; border-radius: 6px;
+  font: inherit; cursor: pointer;
+}
+button:hover:not(:disabled) { background: var(--line); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--info); outline-offset: -2px; }
+button:disabled { opacity: .35; cursor: default; }
+#stop:not(:disabled) { color: var(--bad); }
+svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.solid { fill: currentColor; stroke: none; }
+@media (max-width: 520px) { .lbl { display: none; } button { padding: 0 8px; } }
+
+#out { flex: 1; min-height: 0; overflow: auto; padding: 8px 12px; -webkit-overflow-scrolling: touch; }
+#out:empty::before { content: attr(data-empty); color: var(--muted); }
+.ln { min-height: 1.45em; white-space: pre-wrap; word-break: break-all; }
+.b { font-weight: 700; }
+.d { opacity: .65; }
+.e { color: var(--bad); }
+.in { color: var(--info); }
+.cmd { color: var(--muted); }
+.ok { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+.c0 { color: var(--c0); } .c1 { color: var(--c1); } .c2 { color: var(--c2); } .c3 { color: var(--c3); }
+.c4 { color: var(--c4); } .c5 { color: var(--c5); } .c6 { color: var(--c6); } .c7 { color: var(--c7); }
+::selection { background: color-mix(in srgb, var(--info) 35%, transparent); }
+
+.prompt {
+  display: flex; align-items: center; gap: 8px; flex: none;
+  padding: 0 12px; border-top: 1px solid var(--line); background: var(--bar);
+}
+.prompt span { color: var(--muted); }
+#stdin {
+  flex: 1; min-width: 0; height: 34px; padding: 0;
+  background: transparent; color: var(--fg); border: 0; font: inherit;
+}
+#stdin:disabled { cursor: default; }
+</style>
+</head>
+<body>
+<div class="bar" id="bar" data-s="idle">
+  <div class="status"><i class="dot"></i><span id="stat">Idle</span></div>
+  <span class="clock" id="clock"></span>
+  <div class="title" id="title"></div>
+  <div class="btns">
+    <button id="rerun" title="Run again" disabled><svg viewBox="0 0 24 24"><path class="solid" d="M7 4l13 8-13 8z"/></svg><span class="lbl">Run again</span></button>
+    <button id="stop" title="Stop" disabled><svg viewBox="0 0 24 24"><rect class="solid" x="6" y="6" width="12" height="12" rx="1"/></svg><span class="lbl">Stop</span></button>
+    <button id="copy" title="Copy output"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg><span class="lbl" id="copyLbl">Copy</span></button>
+    <button id="clear" title="Clear output"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="lbl">Clear</span></button>
+  </div>
+</div>
+<div id="out" data-empty="Tap Run next to main() in a .sh file to see its output here."></div>
+<div class="prompt"><span>&gt;</span><input id="stdin" type="text" placeholder="Send input to the running script" autocomplete="off" autocapitalize="off" spellcheck="false" disabled></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var out = $("out"), bar = $("bar"), stat = $("stat"), clock = $("clock"), title = $("title"), stdin = $("stdin");
+  var btn = { rerun: $("rerun"), stop: $("stop"), copy: $("copy"), clear: $("clear") };
+
+  var REQUEST_PATH = "data:run-request.json";
+  var MAX_LINES = 5000;
+  var STALE_MS = 15000;
+
+  var proc = null, orphanId = null, run = null, lastReq = null, handledId = null;
+  var cur = null, style = { fg: null, b: false, d: false };
+  var startedAt = 0, ticker = null, orphanTimer = null, stick = true, raf = 0, checking = false;
+
+  /* ---------- output rendering ---------- */
+  function newLine() {
+    cur = document.createElement("div");
+    cur.className = "ln";
+    out.appendChild(cur);
+    if (out.childElementCount > MAX_LINES) out.removeChild(out.firstChild);
+  }
+  function addText(text, kind) {
+    if (!text) return;
+    if (!cur) newLine();
+    var s = document.createElement("span");
+    var c = [];
+    if (kind) c.push(kind === "e" && style.fg !== null ? "" : kind);
+    if (style.fg !== null) c.push("c" + style.fg);
+    if (style.b) c.push("b");
+    if (style.d) c.push("d");
+    s.className = c.join(" ");
+    s.textContent = text;
+    cur.appendChild(s);
+  }
+  function sgr(params) {
+    var codes = params === "" ? [0] : params.split(";").map(Number);
+    for (var i = 0; i < codes.length; i++) {
+      var n = codes[i];
+      if (n === 0) style = { fg: null, b: false, d: false };
+      else if (n === 1) style.b = true;
+      else if (n === 2) style.d = true;
+      else if (n === 22) { style.b = false; style.d = false; }
+      else if (n >= 30 && n <= 37) style.fg = n - 30;
+      else if (n >= 90 && n <= 97) style.fg = n - 90;
+      else if (n === 39) style.fg = null;
+      else if (n === 38 || n === 48) i += codes[i + 1] === 5 ? 2 : 4;
+    }
+  }
+  var TOKEN = /\x1b\[([0-9;?]*)([A-Za-z])|\x1b\][^\x07]*(?:\x07|\x1b\\)|(\r\n|\n|\r)/g;
+  function write(text, kind) {
+    var last = 0, m;
+    TOKEN.lastIndex = 0;
+    while ((m = TOKEN.exec(text))) {
+      addText(text.slice(last, m.index), kind);
+      last = TOKEN.lastIndex;
+      if (m[2] === "m") sgr(m[1]);
+      else if (m[3] === "\r") { if (cur) cur.textContent = ""; }
+      else if (m[3]) { if (!cur) newLine(); newLine(); }
+    }
+    addText(text.slice(last), kind);
+    scrollSoon();
+  }
+  function line(text, kind) {
+    if (cur && cur.textContent) newLine();
+    var keep = style; style = { fg: null, b: false, d: false };
+    addText(text, kind);
+    style = keep;
+    newLine();
+    scrollSoon();
+  }
+  function scrollSoon() {
+    if (!stick || raf) return;
+    raf = requestAnimationFrame(function () { raf = 0; out.scrollTop = out.scrollHeight; });
+  }
+  out.addEventListener("scroll", function () {
+    stick = out.scrollTop + out.clientHeight >= out.scrollHeight - 24;
+  });
+  function clearOut() {
+    out.textContent = ""; cur = null; style = { fg: null, b: false, d: false }; stick = true;
+  }
+
+  /* ---------- status ---------- */
+  function fmt(ms) {
+    var s = ms / 1000;
+    if (s < 60) return s.toFixed(1) + "s";
+    var m = Math.floor(s / 60), r = Math.floor(s % 60);
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+  function setState(s, label) {
+    bar.dataset.s = s;
+    stat.textContent = label;
+    var running = s === "running";
+    btn.stop.disabled = !running;
+    btn.rerun.disabled = running || !lastReq;
+    stdin.disabled = !(running && proc);
+    if (running) {
+      clearInterval(ticker);
+      ticker = setInterval(function () { clock.textContent = fmt(Date.now() - startedAt); }, 200);
+    } else {
+      clearInterval(ticker);
+      clock.textContent = startedAt ? fmt(Date.now() - startedAt) : "";
+    }
+  }
+
+  /* ---------- running a command ---------- */
+  function finish(r, code) {
+    if (r.timer) clearTimeout(r.timer);
+    proc = null;
+    var took = fmt(Date.now() - startedAt);
+    if (r.timedOut) { line("Timed out after " + took, "bad"); setState("fail", "Timed out"); }
+    else if (r.stopped) { line("Stopped after " + took, "warn"); setState("stopped", "Stopped"); }
+    else if (code === 0) { line("Finished in " + took, "ok"); setState("ok", "Finished"); }
+    else { line("Exited with code " + code + " after " + took, "bad"); setState("fail", "Exit " + code); }
+  }
+
+  async function start(req) {
+    if (proc) {
+      run.stopped = true;
+      try { await proc.kill(); } catch (e) {}
+      proc = null;
+    }
+    lastReq = req;
+    var cmd = [req.executable].concat(req.args || []).join(" ");
+    title.textContent = cmd;
+    title.title = cmd;
+    clearOut();
+    line("$ " + cmd, "cmd");
+    startedAt = Date.now();
+    setState("running", "Running");
+
+    var r = { timedOut: false, stopped: false, timer: null };
+    var p;
+    try {
+      p = await acs.terminal.spawn({ executable: req.executable, args: req.args || [], cwd: req.cwd });
+    } catch (e) {
+      var msg = e && e.message ? e.message : String(e);
+      line(/den|cancel/i.test(msg) ? "Command was not approved: " + msg : "Could not start: " + msg, "bad");
+      startedAt = 0;
+      setState("fail", "Not started");
+      return;
+    }
+    run = r;
+    proc = p;
+    setState("running", "Running");
+    p.onStdout(function (d) { write(d, ""); });
+    p.onStderr(function (d) { write(d, "e"); });
+    p.onExit(function (code) { if (proc === p) finish(r, code); });
+    if (req.timeoutMs) {
+      r.timer = setTimeout(function () { r.timedOut = true; p.kill().catch(function () {}); }, req.timeoutMs);
+    }
+  }
+
+  async function stop() {
+    if (proc) {
+      run.stopped = true;
+      try { await proc.kill(); } catch (e) {}
+    } else if (orphanId) {
+      try { await acs.terminal.kill(orphanId); } catch (e) {}
+    }
+  }
+
+  /* ---------- requests from plugin.js ---------- */
+  async function checkRequest(initial) {
+    if (checking) return;
+    checking = true;
+    try {
+      var res = await acs.fs.readFile(REQUEST_PATH);
+      var req = JSON.parse(res.content);
+      if (req && req.id && req.id !== handledId) {
+        handledId = req.id;
+        var stale = initial && Date.now() - (req.createdAt || 0) > STALE_MS;
+        if (!stale) await start(req);
+      }
+    } catch (e) { /* no request yet */ }
+    checking = false;
+  }
+
+  /* ---------- a process left over from before a view reload ---------- */
+  async function recover() {
+    try {
+      var list = await acs.terminal.list();
+      var found = list.filter(function (p) { return p.spawned; })[0];
+      if (!found) return;
+      orphanId = found.processId;
+      startedAt = found.startedAt;
+      line("A script is still running from before this view reloaded.", "warn");
+      line(found.executable + " " + found.args.join(" "), "cmd");
+      line("Its output can no longer be shown. Use Stop to end it.", "cmd");
+      setState("running", "Running");
+      orphanTimer = setInterval(async function () {
+        try {
+          var l = await acs.terminal.list();
+          if (l.some(function (p) { return p.processId === orphanId; })) return;
+        } catch (e) {}
+        clearInterval(orphanTimer);
+        orphanId = null;
+        line("Background script ended.", "ok");
+        setState("idle", "Idle");
+      }, 2000);
+    } catch (e) {}
+  }
+
+  /* ---------- buttons ---------- */
+  btn.stop.onclick = stop;
+  btn.rerun.onclick = function () { if (lastReq) start(lastReq); };
+  btn.clear.onclick = clearOut;
+  btn.copy.onclick = function () {
+    var text = out.innerText;
+    var ok = function () {
+      $("copyLbl").textContent = "Copied";
+      setTimeout(function () { $("copyLbl").textContent = "Copy"; }, 1200);
+    };
+    var fallback = function () {
+      var a = document.createElement("textarea");
+      a.value = text; document.body.appendChild(a); a.select();
+      try { document.execCommand("copy"); ok(); } catch (e) {}
+      document.body.removeChild(a);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback);
+    else fallback();
+  };
+  stdin.addEventListener("keydown", function (e) {
+    if (!proc) return;
+    if (e.key === "Enter") {
+      var v = stdin.value;
+      stdin.value = "";
+      write(v + "\n", "in");
+      proc.write(v + "\n").catch(function () {});
+    } else if (e.key === "d" && e.ctrlKey && stdin.value === "") {
+      e.preventDefault();
+      proc.closeStdin().catch(function () {});
+    }
+  });
+
+  /* ---------- startup ---------- */
+  function whenReady(fn, tries) {
+    tries = tries || 0;
+    if (typeof acs !== "undefined") fn();
+    else if (tries < 100) setTimeout(function () { whenReady(fn, tries + 1); }, 100);
+    else line("The ACS API is not available in this view.", "bad");
+  }
+
+  whenReady(function () {
+    acs.ui.onDidChangeTheme(window.acsApplyTheme);
+    recover().then(function () { return checkRequest(true); });
+    acs.fs.watch("data:").then(function (w) {
+      w.onChange(function (ev) { if (/run-request/.test(ev.path)) checkRequest(false); });
+    }).catch(function () {});
+    setInterval(function () { checkRequest(false); }, 1500);
+  });
+})();
+</script>
+</body>
+</html>

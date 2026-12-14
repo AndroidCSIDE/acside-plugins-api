@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Markdown Tools</title>
+    <link rel="stylesheet" href="./panel.css" />
+  </head>
+  <body>
+    <main class="panel">
+      <header>
+        <p class="eyebrow">ACSIDE PLUGIN</p>
+        <h1>Markdown Tools</h1>
+        <p class="description">Inspect and format the current editor selection.</p>
+      </header>
+
+      <section class="selection-card" aria-labelledby="selection-heading">
+        <div class="section-heading">
+          <h2 id="selection-heading">Selection</h2>
+          <button id="refresh-selection" class="secondary-button" type="button">Refresh</button>
+        </div>
+        <pre id="selection-text" class="selection-text">Select text in the editor to begin.</pre>
+        <p id="selection-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <button id="bold-selection" class="primary-button" type="button">
+        Wrap selection in bold
+      </button>
+    </main>
+    <script src="./panel.js"></script>
+  </body>
+</html>

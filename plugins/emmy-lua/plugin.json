@@ -1,0 +1,20 @@
+{
+  "name": "emmylua",
+  "displayName": "Lua Language Server (EmmyLua)",
+  "description": "Starts the installed EmmyLua language server for Lua files",
+  "version": "0.3.0",
+  "author": "",
+  "executables": ["emmylua"],
+  "contributes": {
+    "views": {
+      "editorDialog": [
+        {
+          "id": "lua-lsp-status",
+          "title": "Lua language server",
+          "entry": "index.html",
+          "autoOpen": true
+        }
+      ]
+    }
+  }
+}

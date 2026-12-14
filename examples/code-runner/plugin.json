@@ -1,0 +1,16 @@
+{
+  "name": "code-runner",
+  "displayName": "Code Runner",
+  "description": "Adds a Run gutter action to main functions in shell scripts and shows command output",
+  "version": "1.1.0",
+  "author": "ACS Plugin Example",
+  "icon": "icons/run.xml",
+  "readme": "README.md",
+  "contributes": {
+    "views": {
+      "editorDialog": [
+        { "id": "terminal", "title": "Code Runner", "entry": "terminal.html" }
+      ]
+    }
+  }
+}

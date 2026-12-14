@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Project</title>
+    <style>
+      body { font: 14px sans-serif; color: #202124; margin: 16px; }
+      h1 { font-size: 18px; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+      select { max-width: 100%; padding: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1 id="project-name">Project information</h1>
+    <pre id="project-details">Loading project…</pre>
+    <label for="icon-theme">File icon theme</label>
+    <select id="icon-theme"></select>
+    <script>
+      async function loadProject() {
+        const project = await acs.project.getInfo();
+        document.getElementById("project-name").textContent = project.name || "No project open";
+        document.getElementById("project-details").textContent = JSON.stringify(project, null, 2);
+      }
+
+      async function loadThemes() {
+        const { themes } = await acs.fileTree.getIconThemes();
+        const { themeId } = await acs.fileTree.getIconTheme();
+        const select = document.getElementById("icon-theme");
+        select.add(new Option("Built-in icons", ""));
+        for (const theme of themes) select.add(new Option(theme.name, theme.id));
+        select.value = themeId || "";
+        select.addEventListener("change", async () => {
+          await acs.fileTree.setIconTheme(select.value || null);
+        });
+      }
+
+      Promise.all([loadProject(), loadThemes()]).catch(error => {
+        document.getElementById("project-details").textContent = String(error);
+      });
+    </script>
+  </body>
+</html>

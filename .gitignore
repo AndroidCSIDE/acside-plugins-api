@@ -1,0 +1,25 @@
+# Node / TypeScript
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+.eslintcache
+
+# Build output
+build/
+dist/
+
+# Packaged plugins and archives
+*.acp
+*.zip
+
+# Local workflow scratch
+.workflow/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~

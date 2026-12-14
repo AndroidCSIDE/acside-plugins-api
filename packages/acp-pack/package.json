@@ -1,0 +1,32 @@
+{
+  "name": "@acside/acp-pack",
+  "version": "0.1.0",
+  "description": "Package Android Code Studio plugins into .acp archives",
+  "author": "nullij",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "acp-pack": "./bin/acp-pack.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2"
+  }
+}

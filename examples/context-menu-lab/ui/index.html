@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark light" />
+    <title>Context Menu Lab</title>
+    <style>
+      :root {
+        color-scheme: dark light;
+        --bg: #0f1117;
+        --panel: #171a23;
+        --panel-strong: #1e2230;
+        --text: #e8ebf5;
+        --muted: #9aa3b8;
+        --line: #2b3142;
+        --accent: #6ea8fe;
+        --accent-soft: rgba(110, 168, 254, 0.14);
+        --good: #7ed6a5;
+        --code: #0b0d13;
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f4f6fb;
+          --panel: #ffffff;
+          --panel-strong: #eef2fa;
+          --text: #182033;
+          --muted: #5d6780;
+          --line: #dbe2f0;
+          --accent: #2f6fe4;
+          --accent-soft: rgba(47, 111, 228, 0.12);
+          --good: #1d8a5b;
+          --code: #f7f9fd;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at top left, var(--accent-soft), transparent 34rem),
+          var(--bg);
+        color: var(--text);
+        font:
+          15px/1.55 ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      main {
+        width: min(760px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 36px 0 48px;
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(30px, 7vw, 46px);
+        line-height: 1.05;
+        letter-spacing: -0.035em;
+      }
+
+      .lede {
+        max-width: 620px;
+        margin: 14px 0 0;
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 20px;
+      }
+
+      .badge {
+        padding: 6px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--panel);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .badge strong {
+        color: var(--text);
+        font-weight: 700;
+      }
+
+      .card {
+        margin-top: 22px;
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--panel);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
+      }
+
+      .card h2 {
+        margin: 0 0 10px;
+        font-size: 18px;
+        letter-spacing: -0.01em;
+      }
+
+      .card p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      ol {
+        margin: 14px 0 0;
+        padding-left: 22px;
+        color: var(--muted);
+      }
+
+      li + li {
+        margin-top: 8px;
+      }
+
+      code {
+        padding: 2px 6px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--panel-strong);
+        color: var(--text);
+        font:
+          0.92em ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      button {
+        appearance: none;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--panel-strong);
+        color: var(--text);
+        cursor: pointer;
+        font: inherit;
+        font-weight: 650;
+        padding: 10px 14px;
+        transition:
+          border-color 120ms ease,
+          transform 120ms ease,
+          background 120ms ease;
+      }
+
+      button:hover {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        transform: translateY(-1px);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      button.primary {
+        border-color: transparent;
+        background: var(--accent);
+        color: #08101f;
+      }
+
+      button.primary:hover {
+        background: #8bbaff;
+      }
+
+      .output {
+        min-height: 92px;
+        margin: 16px 0 0;
+        padding: 14px;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--code);
+        color: var(--text);
+        white-space: pre-wrap;
+        word-break: break-word;
+        font:
+          13px/1.55 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+      }
+
+      .status {
+        margin-top: 12px;
+        color: var(--good);
+        font-size: 13px;
+        font-weight: 650;
+        min-height: 20px;
+      }
+
+      footer {
+        margin-top: 24px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">ACS plugin example</p>
+        <h1>Context Menu Lab</h1>
+        <p class="lede">
+          This drawer tab uses a custom Android XML vector icon and is placed at
+          <code>order: 2</code>. The plugin also contributes nested
+          text-selection actions from both <code>plugin.json</code> and
+          <code>actions.json</code>.
+        </p>
+        <div class="badges">
+          <span class="badge"><strong>order 2</strong> drawer tab</span>
+          <span class="badge"><strong>icons/build.xml</strong> rail icon</span>
+          <span class="badge">Nested context menus</span>
+        </div>
+      </header>
+
+      <section class="card" aria-labelledby="try-title">
+        <h2 id="try-title">Try the nested context menu</h2>
+        <ol>
+          <li>Select some text in the editor.</li>
+          <li>Open the text-selection menu that contains Copy, Paste, Cut, and Select all.</li>
+          <li>
+            Open <strong>Toolbox → Selection → More formatting</strong> and run
+            <strong>Uppercase selection</strong> or
+            <strong>Lowercase selection</strong>.
+          </li>
+          <li>
+            Open <strong>Quick actions → More</strong> to see a nested submenu
+            declared in <code>actions.json</code>.
+          </li>
+        </ol>
+      </section>
+
+      <section class="card" aria-labelledby="bridge-title">
+        <h2 id="bridge-title">Host bridge check</h2>
+        <p>
+          These buttons use the same <code>acs</code> host bridge as the action
+          scripts. The context-menu actions themselves run when you select them
+          from the editor menu.
+        </p>
+        <div class="actions">
+          <button id="dialog-button" class="primary" type="button">
+            Show plugin dialog
+          </button>
+          <button id="selection-button" type="button">Read current selection</button>
+        </div>
+        <pre id="output" class="output" aria-live="polite">Ready. Select text in the editor and open the text-selection menu.</pre>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <footer>
+        The File Tree tab stays fixed at position 0. This plugin requests
+        position 2, so the built-in tabs at that position and after it move
+        down while the File Tree remains first.
+      </footer>
+    </main>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const api = window.acs;
+        const output = document.getElementById("output");
+        const status = document.getElementById("status");
+        const dialogButton = document.getElementById("dialog-button");
+        const selectionButton = document.getElementById("selection-button");
+
+        function setStatus(message) {
+          status.textContent = message || "";
+        }
+
+        function requireBridge() {
+          if (!api) {
+            output.textContent =
+              "The ACS host bridge is not available on this page. Open this view in ACS.";
+            return false;
+          }
+          return true;
+        }
+
+        dialogButton.addEventListener("click", async () => {
+          if (!requireBridge()) return;
+          setStatus("");
+          try {
+            await api.ui.showDialog(
+              "Context Menu Lab",
+              "The drawer tab, XML icon, and nested context-menu actions are installed.",
+            );
+            setStatus("Dialog opened through acs.ui.showDialog().");
+          } catch (error) {
+            output.textContent = String(error);
+          }
+        });
+
+        selectionButton.addEventListener("click", async () => {
+          if (!requireBridge()) return;
+          setStatus("");
+          try {
+            const selectedText = await api.editor.getSelectedText();
+            if (selectedText === null || selectedText.length === 0) {
+              output.textContent =
+                "No text is selected. Select a word or block in the editor, then try again.";
+              return;
+            }
+            const lines = selectedText.split(/\r?\n/).length;
+            output.textContent =
+              `${selectedText.length} character(s) across ${lines} line(s):\n\n` +
+              selectedText;
+            setStatus("Selection read through acs.editor.getSelectedText().");
+          } catch (error) {
+            output.textContent = String(error);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

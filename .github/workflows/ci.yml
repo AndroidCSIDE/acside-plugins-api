@@ -1,0 +1,64 @@
+name: Plugin SDK CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-sdk-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typescript:
+    name: TypeScript SDK and examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Compile typed examples
+        run: |
+          npm run build
+          npm run build:code-runner
+
+      - name: Check generated example scripts
+        run: |
+          git diff --exit-code -- \
+            examples/markdown-tools/plugin.js \
+            examples/code-runner/plugin.js
+
+      - name: Test the packager
+        run: npm test --workspace @acside/acp-pack
+
+      - name: Pack every example plugin
+        run: |
+          mkdir -p "$RUNNER_TEMP/acs-plugins"
+          for dir in examples/*; do
+            if [ -f "$dir/plugin.json" ]; then
+              name="$(basename "$dir")"
+              node packages/acp-pack/bin/acp-pack.js "$dir" -o "$RUNNER_TEMP/acs-plugins/$name.acp"
+            fi
+          done
+
+      - name: Upload example plugins
+        uses: actions/upload-artifact@v4
+        with:
+          name: example-plugins
+          path: ${{ runner.temp }}/acs-plugins/*.acp
+          if-no-files-found: error
+          retention-days: 7

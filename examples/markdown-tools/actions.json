@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "actions": [
+    {
+      "id": "markdown.wrapSelection",
+      "type": "plugin_action",
+      "title": "Wrap selection in bold",
+      "description": "Adds Markdown bold markers around the selected text",
+      "iconName": "Message",
+      "showIn": ["editor_toolbar"],
+      "editorConfig": {
+        "showAsAction": "if_room"
+      },
+      "pluginConfig": {
+        "runtime": "javascript",
+        "script": "plugin.js",
+        "function": "wrapSelection"
+      }
+    },
+    {
+      "id": "markdown.showDialog",
+      "type": "plugin_action",
+      "title": "Show plugin dialog",
+      "description": "Opens a dialog from this plugin",
+      "iconName": "Info",
+      "showIn": ["editor_toolbar"],
+      "editorConfig": {
+        "showAsAction": "if_room"
+      },
+      "pluginConfig": {
+        "runtime": "javascript",
+        "script": "plugin.js",
+        "function": "showDialog"
+      }
+    },
+    {
+      "id": "markdown.runGitStatus",
+      "type": "plugin_action",
+      "title": "Run git status",
+      "description": "Requests git status through the ACS terminal approval flow",
+      "iconName": "Terminal",
+      "showIn": ["editor_toolbar"],
+      "editorConfig": {
+        "showAsAction": "if_room"
+      },
+      "pluginConfig": {
+        "runtime": "javascript",
+        "script": "plugin.js",
+        "function": "runGitStatus"
+      }
+    }
+  ]
+}

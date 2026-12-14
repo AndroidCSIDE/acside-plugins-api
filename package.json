@@ -1,0 +1,16 @@
+{
+  "name": "@acside/plugin-sdk-example",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:code-runner": "tsc -p examples/code-runner/tsconfig.json",
+    "pack": "acp-pack",
+    "pack:code-runner": "acp-pack ./examples/code-runner -o code-runner.acp"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

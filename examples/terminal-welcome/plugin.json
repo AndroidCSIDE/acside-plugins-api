@@ -1,0 +1,22 @@
+{
+  "name": "terminal-welcome",
+  "displayName": "Terminal Welcome",
+  "description": "A welcome screen with an approved wget install action",
+  "version": "1.0.0",
+  "author": "ACS Plugin Example",
+  "readme": "README.md",
+  "contributes": {
+    "views": {
+      "editorDialog": [
+        {
+          "id": "welcome",
+          "title": "Welcome",
+          "entry": "ui/index.html",
+          "autoOpen": {
+            "when": "(async () => { try { const r = await acs.terminal.resolve('wget'); return !r.available; } catch (_) { return true; } })()"
+          }
+        }
+      ]
+    }
+  }
+}

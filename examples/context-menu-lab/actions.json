@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "actions": [
+    {
+      "id": "context-menu-lab.wrapBold",
+      "type": "plugin_action",
+      "title": "Wrap in bold",
+      "description": "Adds Markdown bold markers around the selected text",
+      "iconName": "Edit",
+      "iconPath": "icons/edit.xml",
+      "showIn": ["no_where"],
+      "pluginConfig": {
+        "runtime": "javascript",
+        "script": "plugin.js",
+        "function": "wrapBold"
+      }
+    },
+    {
+      "id": "context-menu-lab.wrapCode",
+      "type": "plugin_action",
+      "title": "Wrap in code",
+      "description": "Wraps the selected text in backticks",
+      "iconName": "Code",
+      "iconPath": "icons/code.xml",
+      "showIn": ["no_where"],
+      "pluginConfig": {
+        "runtime": "javascript",
+        "script": "plugin.js",
+        "function": "wrapCode"
+      }
+    },
+    {
+      "id": "context-menu-lab.uppercase",
+      "type": "plugin_action",
+      "title": "Uppercase selection",
+      "description": "Converts the selected text to uppercase",
+      "iconName": "Edit",
+      "showIn": ["no_where"],
+      "pluginConfig": {
+        "runtime": "javascript",
+        "script": "plugin.js",
+        "function": "uppercase"
+      }
+    },
+    {
+      "id": "context-menu-lab.lowercase",
+      "type": "plugin_action",
+      "title": "Lowercase selection",
+      "description": "Converts the selected text to lowercase",
+      "iconName": "Edit",
+      "showIn": ["no_where"],
+      "pluginConfig": {
+        "runtime": "javascript",
+        "script": "plugin.js",
+        "function": "lowercase"
+      }
+    },
+    {
+      "id": "context-menu-lab.showSelectionInfo",
+      "type": "plugin_action",
+      "title": "Show selection info",
+      "description": "Reports the selected character and line count",
+      "iconName": "Search",
+      "iconPath": "icons/search.xml",
+      "showIn": ["no_where"],
+      "pluginConfig": {
+        "runtime": "javascript",
+        "script": "plugin.js",
+        "function": "showSelectionInfo"
+      }
+    },
+    {
+      "id": "context-menu-lab.showSelectionInfoFlat",
+      "type": "plugin_action",
+      "title": "Show selection info",
+      "description": "Reports the selected character and line count",
+      "iconName": "Search",
+      "iconPath": "icons/search.xml",
+      "order": 30,
+      "showIn": ["context_menu"],
+      "pluginConfig": {
+        "runtime": "javascript",
+        "script": "plugin.js",
+        "function": "showSelectionInfo"
+      }
+    },
+    {
+      "id": "context-menu-lab.showDialog",
+      "type": "plugin_action",
+      "title": "Show plugin dialog",
+      "description": "Opens a dialog from the plugin host",
+      "iconName": "Info",
+      "iconPath": "icons/build.xml",
+      "showIn": ["no_where"],
+      "pluginConfig": {
+        "runtime": "javascript",
+        "script": "plugin.js",
+        "function": "showDialog"
+      }
+    },
+    {
+      "id": "context-menu-lab.quickActions",
+      "title": "Quick actions",
+      "iconPath": "icons/bolt.xml",
+      "order": 20,
+      "children": [
+        {
+          "id": "wrapBold",
+          "title": "Wrap in bold",
+          "iconPath": "icons/edit.xml",
+          "order": 10,
+          "action": "context-menu-lab.wrapBold"
+        },
+        {
+          "id": "more",
+          "title": "More",
+          "order": 20,
+          "children": [
+            {
+              "id": "showDialog",
+              "title": "Show plugin dialog",
+              "pluginConfig": {
+                "runtime": "javascript",
+                "script": "plugin.js",
+                "function": "showDialog"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

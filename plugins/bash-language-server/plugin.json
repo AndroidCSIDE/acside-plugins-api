@@ -1,0 +1,20 @@
+{
+  "name": "bash-lsp",
+  "displayName": "Bash Language Server",
+  "description": "Installs and registers bash-language-server, including Node.js when needed",
+  "version": "1.1.0",
+  "contributes": {
+    "views": {
+      "editorDialog": [
+        {
+          "id": "bash-lsp-setup",
+          "title": "Bash Language Server Setup",
+          "entry": "views/setup.html",
+          "autoOpen": {
+            "when": "acs.fs.stat('data:.installed').then(function(){return acs.lsp.registerServer({languageId:'bash',extensions:['sh','bash'],command:'${pluginDataDir}/node_modules/.bin/bash-language-server',args:['start']}).then(function(){return acs.terminal.resolve('shfmt').then(function(r){if(r&&r.available){return acs.format.registerFormatter({languageId:'bash',extensions:['sh','bash'],command:'shfmt',args:['-']})}}).catch(function(){})}).then(function(){return false})}).catch(function(){return true})"
+          }
+        }
+      ]
+    }
+  }
+}

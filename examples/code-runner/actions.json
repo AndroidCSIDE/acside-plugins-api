@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "actions": [
+    {
+      "id": "code-runner.activate",
+      "type": "plugin_action",
+      "title": "Code Runner",
+      "description": "Loads the Code Runner gutter action when the editor opens",
+      "iconName": "Run",
+      "showIn": ["onEditorActivityLaunched"],
+      "contributes": {
+        "views": {
+          "editorDialog": [
+            { "id": "terminal", "title": "Code Runner", "entry": "terminal.html" }
+          ]
+        }
+      },
+      "pluginConfig": {
+        "runtime": "javascript",
+        "script": "plugin.js",
+        "function": "activate"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "test-gradle-api",
+  "displayName": "Gradle API Tester",
+  "description": "Runs each acs.gradle check and reports pass, warn, fail, or skip",
+  "version": "1.0.0",
+  "author": "ACS Plugin Example",
+  "readme": "README.md",
+  "contributes": {
+    "views": {
+      "editorDrawer": [
+        {
+          "id": "gradle-api-tester",
+          "title": "Gradle API Tester",
+          "entry": "views/test.html"
+        }
+      ]
+    }
+  }
+}

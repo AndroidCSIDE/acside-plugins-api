@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini MCP Agent</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    /* Fallbacks; overridden by ACS theme tokens at runtime. */
+    --bg: #fbfbfd; --fg: #1d1d24; --muted: #6a6a78; --card: #f0f0f6;
+    --line: #d9d9e3; --accent: #2f5bea; --accent-fg: #ffffff;
+    --user: #e4eaff; --user-fg: #1d1d24; --err: #b3261e; --ok: #1b7a3a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131316; --fg: #e9e8ef; --muted: #9d9bab; --card: #1d1d22;
+      --line: #2f2f38; --accent: #86a0ff; --accent-fg: #0f1020;
+      --user: #222b4a; --user-fg: #e9e8ef; --err: #ff8a80; --ok: #7bd88f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex; flex-direction: column; height: 100dvh;
+    background: var(--bg); color: var(--fg);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  header strong { flex: 1; font-size: 15px; }
+  .chip {
+    font-size: 12px; padding: 2px 8px; border-radius: 999px;
+    background: var(--card); color: var(--muted); border: 1px solid var(--line);
+  }
+  .chip.on { color: var(--ok); }
+  button {
+    font: inherit; padding: 8px 12px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg);
+  }
+  button.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  details.panel { border-bottom: 1px solid var(--line); padding: 0 12px; }
+  details.panel > summary { padding: 10px 0; cursor: pointer; color: var(--muted); }
+  details.panel[open] > summary { padding-bottom: 6px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+  input[type=text], input[type=password], textarea {
+    display: block; width: 100%; margin-top: 4px; padding: 9px 10px;
+    font: inherit; color: var(--fg); background: var(--card);
+    border: 1px solid var(--line); border-radius: 8px;
+  }
+  .row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .row button { flex: 1; }
+  main { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .empty { margin: auto; color: var(--muted); text-align: center; max-width: 28ch; }
+  .msg { max-width: 92%; padding: 9px 12px; border-radius: 12px; background: var(--card); color: var(--fg); }
+  .msg.user { align-self: flex-end; background: var(--user); color: var(--user-fg); }
+  .msg.err { border: 1px solid var(--err); color: var(--err); }
+  .msg.sys { align-self: center; font-size: 12px; color: var(--muted); background: transparent; }
+  .msg .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg .meta { margin-top: 4px; font-size: 11px; color: var(--muted); }
+  details.tool { align-self: stretch; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: 13px; }
+  details.tool summary { cursor: pointer; color: var(--muted); }
+  details.tool pre { margin: 6px 0 2px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow-y: auto; font-size: 12px; }
+  #logWrap { padding: 0 12px; border-top: 1px solid var(--line); }
+  #logWrap summary { padding: 8px 0; cursor: pointer; color: var(--muted); font-size: 13px; }
+  #log { margin: 0 0 8px; max-height: 160px; overflow: auto; font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
+  footer { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); align-items: flex-end; }
+  footer textarea { margin: 0; resize: none; max-height: 120px; }
+</style>
+</head>
+<body>
+
+<header>
+  <strong>Gemini agent</strong>
+  <span id="mcpStatus" class="chip">MCP off</span>
+  <button id="newChat" class="ghost">New chat</button>
+</header>
+
+<details class="panel" id="settings" open>
+  <summary>Settings</summary>
+  <label>Gemini API key (kept in memory only)
+    <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza...">
+  </label>
+  <label>Model
+    <input id="model" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="gemini-2.5-flash">
+  </label>
+  <label>MCP server command (leave empty for plain chat)
+    <input id="cmd" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </label>
+  <div class="row">
+    <button id="testModel" class="ghost">Test model</button>
+    <button id="connect">Connect MCP</button>
+  </div>
+</details>
+
+<main id="chat"></main>
+
+<details id="logWrap">
+  <summary>Log</summary>
+  <pre id="log"></pre>
+</details>
+
+<footer>
+  <textarea id="input" rows="2" placeholder="Ask about your project"></textarea>
+  <button id="send">Send</button>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var MAX_STEPS = 10;
+  var TOOL_OUTPUT_LIMIT = 20000;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function applyTheme(theme) {
+    if (!theme || !theme.colors) return;
+    var c = theme.colors;
+    var root = document.documentElement;
+    var scheme = theme.colorScheme === "dark" ? "dark" : "light";
+    root.style.colorScheme = scheme;
+    root.dataset.theme = scheme;
+    var vars = {
+      "--bg": c.background || c.surface,
+      "--fg": c.onBackground || c.onSurface,
+      "--muted": c.onSurfaceVariant,
+      "--card": c.surfaceContainerLow || c.surfaceContainer || c.surfaceVariant,
+      "--line": c.outlineVariant || c.outline,
+      "--accent": c.primary,
+      "--accent-fg": c.onPrimary,
+      "--user": c.primaryContainer || c.secondaryContainer,
+      "--user-fg": c.onPrimaryContainer || c.onSecondaryContainer,
+      "--err": c.error,
+      "--ok": c.tertiary || c.primary
+    };
+    Object.keys(vars).forEach(function (name) {
+      var value = vars[name];
+      if (typeof value === "string" && value) root.style.setProperty(name, value);
+    });
+  }
+
+  function watchTheme() {
+    if (typeof acs === "undefined" || !acs.ui) return;
+    if (typeof acs.ui.onDidChangeTheme === "function") {
+      acs.ui.onDidChangeTheme(applyTheme);
+    } else if (typeof acs.ui.getTheme === "function") {
+      acs.ui.getTheme().then(applyTheme).catch(function () {});
+    }
+  }
+
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem("geminiMcp:" + k); return v === null ? d : v; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem("geminiMcp:" + k, v); } catch (e) {} }
+  };
+
+  var state = {
+    projectPath: null,
+    mcp: null,
+    declarations: [],
+    nameMap: {},
+    history: [],
+    busy: false
+  };
+
+  // ---------- UI helpers ----------
+  function log(kind, text) {
+    var el = $("log");
+    var time = new Date().toLocaleTimeString();
+    el.textContent += "[" + time + "] " + kind + ": " + text + "\n";
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function clearEmpty() {
+    var e = document.querySelector(".empty");
+    if (e) e.remove();
+  }
+
+  function showEmpty() {
+    var d = document.createElement("div");
+    d.className = "empty";
+    d.textContent = "Add your API key and a model name, then send a message. Connect an MCP server to give Gemini tools.";
+    $("chat").appendChild(d);
+  }
+
+  function addMsg(role, text, meta) {
+    clearEmpty();
+    var box = document.createElement("div");
+    box.className = "msg " + role;
+    var t = document.createElement("div");
+    t.className = "text";
+    t.textContent = text;
+    box.appendChild(t);
+    if (meta) {
+      var m = document.createElement("div");
+      m.className = "meta";
+      m.textContent = meta;
+      box.appendChild(m);
+    }
+    $("chat").appendChild(box);
+    $("chat").scrollTop = $("chat").scrollHeight;
+  }
+
+  function addToolCard(name, args, result, failed) {
+    clearEmpty();
+    var d = document.createElement("details");
+    d.className = "tool";
+    var s = document.createElement("summary");
+    s.textContent = (failed ? "Tool failed: " : "Tool: ") + name;
+    d.appendChild(s);
+    var p = document.createElement("pre");
+    p.textContent = "args: " + JSON.stringify(args, null, 2) + "\n\nresult:\n" + result;
+    d.appendChild(p);
+    $("chat").appendChild(d);
+    $("chat").scrollTop = $("chat").scrollHeight;
+  }
+
+  function setStatus() {
+    var chip = $("mcpStatus");
+    if (state.mcp) {
+      chip.textContent = "MCP: " + state.declarations.length + " tools";
+      chip.className = "chip on";
+      $("connect").textContent = "Disconnect MCP";
+    } else {
+      chip.textContent = "MCP off";
+      chip.className = "chip";
+      $("connect").textContent = "Connect MCP";
+    }
+  }
+
+  function setBusy(b) {
+    state.busy = b;
+    $("send").disabled = b;
+    $("testModel").disabled = b;
+  }
+
+  // ---------- MCP client over acs.terminal.spawn ----------
+  function splitCommand(line) {
+    var out = [];
+    var re = /"([^"]*)"|'([^']*)'|(\S+)/g;
+    var m;
+    while ((m = re.exec(line)) !== null) out.push(m[1] !== undefined ? m[1] : (m[2] !== undefined ? m[2] : m[3]));
+    return out;
+  }
+
+  function McpClient() {
+    this.proc = null;
+    this.buf = "";
+    this.nextId = 1;
+    this.pending = new Map();
+    this.tools = [];
+    this.unsubs = [];
+    this.closed = false;
+  }
+
+  McpClient.prototype.start = async function (cmdline) {
+    var parts = splitCommand(cmdline);
+    if (!parts.length) throw new Error("Command is empty");
+    var self = this;
+    this.proc = await acs.terminal.spawn({ executable: parts[0], args: parts.slice(1) });
+    log("mcp", "spawned process " + this.proc.processId);
+    this.unsubs.push(this.proc.onStdout(function (d) { self.onData(d); }));
+    this.unsubs.push(this.proc.onStderr(function (d) { var t = String(d).trim(); if (t) log("mcp stderr", t); }));
+    this.unsubs.push(this.proc.onExit(function (code) { self.onExit(code); }));
+
+    await this.request("initialize", {
+      protocolVersion: "2024-11-05",
+      capabilities: {},
+      clientInfo: { name: "gemini-mcp-plugin", version: "0.1.0" }
+    }, 90000);
+    await this.send({ jsonrpc: "2.0", method: "notifications/initialized" });
+    var res = await this.request("tools/list", {}, 30000);
+    this.tools = res.tools || [];
+  };
+
+  McpClient.prototype.send = function (obj) {
+    return this.proc.write(JSON.stringify(obj) + "\n");
+  };
+
+  McpClient.prototype.request = function (method, params, timeoutMs) {
+    var self = this;
+    var id = this.nextId++;
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () {
+        self.pending.delete(id);
+        reject(new Error("MCP request timed out: " + method));
+      }, timeoutMs || 60000);
+      self.pending.set(id, { resolve: resolve, reject: reject, timer: timer });
+      self.send({ jsonrpc: "2.0", id: id, method: method, params: params }).catch(function (e) {
+        clearTimeout(timer);
+        self.pending.delete(id);
+        reject(e);
+      });
+    });
+  };
+
+  McpClient.prototype.onData = function (chunk) {
+    this.buf += chunk;
+    var lines = this.buf.split("\n");
+    this.buf = lines.pop();
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].replace(/\r$/, "").trim();
+      if (!line) continue;
+      var msg;
+      try { msg = JSON.parse(line); } catch (e) { log("mcp stdout (not JSON)", line.slice(0, 300)); continue; }
+      this.onMessage(msg);
+    }
+  };
+
+  McpClient.prototype.onMessage = function (msg) {
+    if (msg.method && msg.id !== undefined) {
+      // Request from the server. Answer ping, reject everything else.
+      var reply = msg.method === "ping"
+        ? { jsonrpc: "2.0", id: msg.id, result: {} }
+        : { jsonrpc: "2.0", id: msg.id, error: { code: -32601, message: "Method not supported" } };
+      this.send(reply).catch(function () {});
+      return;
+    }
+    if (msg.id !== undefined && this.pending.has(msg.id)) {
+      var p = this.pending.get(msg.id);
+      this.pending.delete(msg.id);
+      clearTimeout(p.timer);
+      if (msg.error) p.reject(new Error(msg.error.message || JSON.stringify(msg.error)));
+      else p.resolve(msg.result);
+    }
+  };
+
+  McpClient.prototype.rejectAll = function (reason) {
+    this.pending.forEach(function (p) { clearTimeout(p.timer); p.reject(new Error(reason)); });
+    this.pending.clear();
+  };
+
+  McpClient.prototype.onExit = function (code) {
+    if (this.closed) return;
+    this.closed = true;
+    log("mcp", "process exited with code " + code);
+    this.rejectAll("MCP process exited");
+    if (state.mcp === this) {
+      state.mcp = null;
+      state.declarations = [];
+      state.nameMap = {};
+      setStatus();
+      addMsg("sys", "MCP server exited (code " + code + ").");
+    }
+  };
+
+  McpClient.prototype.callTool = async function (name, args) {
+    var res = await this.request("tools/call", { name: name, arguments: args || {} }, 120000);
+    var text = "";
+    if (Array.isArray(res.content)) {
+      text = res.content.map(function (c) {
+        if (c.type === "text") return c.text;
+        if (c.type === "image") return "[image " + (c.mimeType || "") + "]";
+        return JSON.stringify(c);
+      }).join("\n");
+    } else {
+      text = JSON.stringify(res);
+    }
+    if (res.isError) text = "Error: " + text;
+    if (text.length > TOOL_OUTPUT_LIMIT) text = text.slice(0, TOOL_OUTPUT_LIMIT) + "\n[truncated]";
+    return { text: text, failed: !!res.isError };
+  };
+
+  McpClient.prototype.stop = async function () {
+    if (this.closed) return;
+    this.closed = true;
+    this.rejectAll("MCP disconnected");
+    this.unsubs.forEach(function (u) { try { u(); } catch (e) {} });
+    try { await this.proc.closeStdin(); } catch (e) {}
+    try { await this.proc.kill(); } catch (e) {}
+  };
+
+  // ---------- MCP tools -> Gemini function declarations ----------
+  function cleanSchema(s, nested) {
+    if (!s || typeof s !== "object") return { type: "string" };
+    var alt = s.anyOf || s.oneOf;
+    if (!s.type && alt) {
+      var pick = alt.find(function (x) { return x && x.type !== "null"; });
+      return cleanSchema(pick || {}, nested);
+    }
+    var t = s.type;
+    if (Array.isArray(t)) t = t.find(function (x) { return x !== "null"; }) || "string";
+    if (!t) t = s.properties ? "object" : (s.items ? "array" : "string");
+
+    var out = { type: t };
+    if (s.description) out.description = String(s.description);
+
+    if (t === "string" && Array.isArray(s.enum)) out.enum = s.enum.map(String);
+
+    if (t === "object") {
+      var props = {};
+      var src = s.properties || {};
+      Object.keys(src).forEach(function (k) { props[k] = cleanSchema(src[k], true); });
+      if (!Object.keys(props).length) {
+        if (nested) return { type: "string", description: ((s.description || "") + " (JSON-encoded object)").trim() };
+        return out;
+      }
+      out.properties = props;
+      if (Array.isArray(s.required)) {
+        var req = s.required.filter(function (r) { return r in props; });
+        if (req.length) out.required = req;
+      }
+    }
+    if (t === "array") out.items = cleanSchema(s.items || { type: "string" }, true);
+    return out;
+  }
+
+  function buildDeclarations(tools) {
+    var decls = [];
+    var map = {};
+    tools.forEach(function (tool) {
+      var gname = String(tool.name).replace(/[^\w.\-]/g, "_").slice(0, 64);
+      map[gname] = tool.name;
+      var d = { name: gname, description: String(tool.description || "").slice(0, 1000) };
+      var params = cleanSchema(tool.inputSchema, false);
+      if (params.type === "object" && params.properties) d.parameters = params;
+      decls.push(d);
+    });
+    return { decls: decls, map: map };
+  }
+
+  // ---------- Gemini ----------
+  function explainFetchError(e) {
+    if (e && e.message === "Failed to fetch") {
+      return "Network or CORS failure (Failed to fetch). If you are online, the browser likely blocked the request.";
+    }
+    return e && e.message ? e.message : String(e);
+  }
+
+  async function callGemini(model, key, body) {
+    var name = model.replace(/^models\//, "");
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(name) + ":generateContent";
+    var r;
+    try {
+      r = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify(body)
+      });
+    } catch (e) {
+      throw new Error(explainFetchError(e));
+    }
+    var text = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + text.slice(0, 800));
+    try { return JSON.parse(text); } catch (e) { throw new Error("Bad JSON from Gemini: " + text.slice(0, 300)); }
+  }
+
+  function systemPrompt() {
+    var p = "You are a concise coding assistant inside a mobile IDE.";
+    if (state.projectPath) p += " The open project root is " + state.projectPath + ".";
+    if (state.declarations.length) p += " Use the provided tools to read or change files when needed, and use absolute paths under the project root.";
+    return p;
+  }
+
+  function readConfig() {
+    var key = $("key").value.trim();
+    var model = $("model").value.trim();
+    if (!key) throw new Error("Enter your Gemini API key in Settings.");
+    if (!model) throw new Error("Enter a model name in Settings.");
+    store.set("model", model);
+    return { key: key, model: model };
+  }
+
+  async function testModel() {
+    var cfg;
+    try { cfg = readConfig(); } catch (e) { addMsg("err", e.message); return; }
+    setBusy(true);
+    var t0 = performance.now();
+    try {
+      var data = await callGemini(cfg.model, cfg.key, { contents: [{ role: "user", parts: [{ text: "Reply with the single word: ok" }] }] });
+      var parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+      var text = parts.map(function (p) { return p.text || ""; }).join("").trim();
+      var secs = ((performance.now() - t0) / 1000).toFixed(1);
+      log("test", cfg.model + " replied \"" + text + "\" in " + secs + "s");
+      addMsg("sys", "Model OK: " + cfg.model + " (" + secs + "s)");
+    } catch (e) {
+      log("test error", e.message);
+      addMsg("err", "Model test failed for " + cfg.model + ":\n" + e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // ---------- Agent loop ----------
+  async function runAgent(userText) {
+    var cfg = readConfig();
+    var mark = state.history.length;
+    state.history.push({ role: "user", parts: [{ text: userText }] });
+
+    try {
+      for (var step = 0; step < MAX_STEPS; step++) {
+        var body = {
+          contents: state.history,
+          systemInstruction: { parts: [{ text: systemPrompt() }] }
+        };
+        if (state.declarations.length) body.tools = [{ functionDeclarations: state.declarations }];
+
+        var t0 = performance.now();
+        var data = await callGemini(cfg.model, cfg.key, body);
+        var secs = ((performance.now() - t0) / 1000).toFixed(1);
+
+        var cand = data.candidates && data.candidates[0];
+        if (!cand || !cand.content || !cand.content.parts || !cand.content.parts.length) {
+          var why = (cand && cand.finishReason) || (data.promptFeedback && data.promptFeedback.blockReason) || "empty response";
+          throw new Error("No content returned (" + why + ")");
+        }
+
+        state.history.push(cand.content);
+        var parts = cand.content.parts;
+        var calls = parts.filter(function (p) { return p.functionCall; });
+        var text = parts.filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join("");
+
+        var usage = data.usageMetadata;
+        var meta = cfg.model + " · " + secs + "s" + (usage ? " · " + usage.promptTokenCount + " in / " + (usage.candidatesTokenCount || 0) + " out" : "");
+        if (text) addMsg("model", text, meta);
+        else log("model", meta + " (tool calls only)");
+
+        if (!calls.length) return;
+
+        var responses = [];
+        for (var i = 0; i < calls.length; i++) {
+          var fc = calls[i].functionCall;
+          var mcpName = state.nameMap[fc.name] || fc.name;
+          var result;
+          try {
+            if (!state.mcp) throw new Error("MCP server is not connected");
+            result = await state.mcp.callTool(mcpName, fc.args || {});
+          } catch (e) {
+            result = { text: "Error: " + e.message, failed: true };
+          }
+          addToolCard(mcpName, fc.args || {}, result.text, result.failed);
+          responses.push({ functionResponse: { name: fc.name, response: { output: result.text } } });
+        }
+        state.history.push({ role: "user", parts: responses });
+      }
+      addMsg("sys", "Stopped after " + MAX_STEPS + " tool rounds.");
+    } catch (e) {
+      state.history.length = mark; // drop the incomplete turn so the next one starts clean
+      throw e;
+    }
+  }
+
+  async function send() {
+    if (state.busy) return;
+    var text = $("input").value.trim();
+    if (!text) return;
+    try { readConfig(); } catch (e) { addMsg("err", e.message); return; }
+    $("input").value = "";
+    addMsg("user", text);
+    setBusy(true);
+    try {
+      await runAgent(text);
+    } catch (e) {
+      log("error", e.message);
+      addMsg("err", e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // ---------- MCP connect / disconnect ----------
+  async function toggleMcp() {
+    if (state.mcp) {
+      var old = state.mcp;
+      state.mcp = null;
+      state.declarations = [];
+      state.nameMap = {};
+      setStatus();
+      await old.stop();
+      addMsg("sys", "MCP disconnected.");
+      return;
+    }
+    var cmd = $("cmd").value.trim();
+    if (!cmd) { addMsg("err", "Enter an MCP server command first."); return; }
+    $("connect").disabled = true;
+    $("connect").textContent = "Connecting...";
+    var client = new McpClient();
+    try {
+      await client.start(cmd);
+      var built = buildDeclarations(client.tools);
+      state.mcp = client;
+      state.declarations = built.decls;
+      state.nameMap = built.map;
+      log("mcp", "tools: " + client.tools.map(function (t) { return t.name; }).join(", "));
+      addMsg("sys", "MCP connected with " + client.tools.length + " tools.");
+    } catch (e) {
+      log("mcp error", e.message);
+      addMsg("err", "MCP connect failed: " + e.message);
+      await client.stop();
+    } finally {
+      $("connect").disabled = false;
+      setStatus();
+    }
+  }
+
+  // ---------- Startup ----------
+  async function killLeftovers() {
+    try {
+      var list = await acs.terminal.list();
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].spawned) {
+          await acs.terminal.kill(list[i].processId);
+          log("startup", "killed leftover process " + list[i].processId + " (" + list[i].executable + ")");
+        }
+      }
+    } catch (e) {
+      log("startup", "could not list processes: " + e.message);
+    }
+  }
+
+  async function init() {
+    $("model").value = store.get("model", "gemini-2.5-flash");
+    showEmpty();
+    setStatus();
+    watchTheme();
+
+    $("send").addEventListener("click", send);
+    $("testModel").addEventListener("click", testModel);
+    $("connect").addEventListener("click", toggleMcp);
+    $("newChat").addEventListener("click", function () {
+      state.history = [];
+      $("chat").textContent = "";
+      showEmpty();
+    });
+    window.addEventListener("beforeunload", function () {
+      if (state.mcp && state.mcp.proc) { try { acs.terminal.kill(state.mcp.proc.processId); } catch (e) {} }
+    });
+
+    if (typeof acs === "undefined") {
+      addMsg("err", "The acs bridge is not available. Open this page as a plugin view inside the IDE.");
+      $("connect").disabled = true;
+      return;
+    }
+
+    await killLeftovers();
+    try {
+      var info = await acs.project.getInfo();
+      if (info.isOpen && info.path) {
+        state.projectPath = info.path;
+        $("cmd").value = "npx -y @modelcontextprotocol/server-filesystem \"" + info.path + "\"";
+      } else {
+        $("cmd").value = "npx -y @modelcontextprotocol/server-filesystem .";
+      }
+    } catch (e) {
+      log("startup", "project info failed: " + e.message);
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

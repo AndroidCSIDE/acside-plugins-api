@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark light" />
+    <title>Terminal Welcome</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true">
+      <span class="orb orb-one"></span>
+      <span class="orb orb-two"></span>
+      <span class="grid"></span>
+    </div>
+
+    <main class="app">
+      <header class="hero">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="img" focusable="false">
+              <path
+                d="M5 7.5 9.5 12 5 16.5M11.5 16.5H19"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.8"
+              />
+            </svg>
+          </span>
+          <div class="brand-copy">
+            <span class="eyebrow">ACS</span>
+            <h1>Welcome to the terminal bridge.</h1>
+          </div>
+        </div>
+        <p class="lede">
+          A small guided demo of host-brokered command execution. Nothing runs
+          until you approve the exact executable, arguments, and working
+          directory.
+        </p>
+        <div class="badges">
+          <span class="badge"><span class="dot" aria-hidden="true"></span>Approval required</span>
+          <span class="badge">Session-scoped denial</span>
+          <span class="badge">No hidden shell</span>
+        </div>
+      </header>
+
+      <section class="action-card" aria-labelledby="action-title">
+        <div class="action-copy">
+          <h2 id="action-title">Install wget</h2>
+          <p>
+            Requests <code>pkg install -y wget</code> from the ACS terminal
+            host. Review the exact command in the approval dialog before it
+            starts.
+          </p>
+        </div>
+        <button id="install-button" class="primary" type="button">
+          <span class="button-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="img" focusable="false">
+              <path
+                d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.9"
+              />
+            </svg>
+          </span>
+          <span class="button-label">Install wget</span>
+        </button>
+        <p id="action-status" class="action-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="terminal" aria-labelledby="terminal-title">
+        <div class="terminal-bar">
+          <div class="traffic" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <h2 id="terminal-title">Terminal progress</h2>
+          <span id="terminal-state" class="state state-idle">Idle</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div class="meta">
+          <span id="command-label">$ pkg install -y wget</span>
+          <span id="elapsed">0.0s</span>
+        </div>
+        <pre
+          id="terminal-output"
+          class="terminal-output"
+          aria-live="polite"
+          aria-atomic="false"
+          aria-label="Command output"
+          tabindex="0"
+        >Ready. Select Install wget to begin.</pre>
+        <div class="terminal-footer">
+          <span id="exit-label" class="exit-label">Waiting for a command.</span>
+          <div class="terminal-actions">
+            <button id="copy-button" class="ghost" type="button">Copy output</button>
+            <button id="clear-button" class="ghost" type="button">Clear</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="notes" aria-label="How approval works">
+        <div class="note">
+          <span class="note-index" aria-hidden="true">01</span>
+          <p>
+            Every command pauses until you choose Run once in the ACS approval
+            dialog. Deny starts nothing.
+          </p>
+        </div>
+        <div class="note">
+          <span class="note-index" aria-hidden="true">02</span>
+          <p>
+            Choose Deny this command for this session to block the same request
+            for the rest of this ACS session.
+          </p>
+        </div>
+        <div class="note">
+          <span class="note-index" aria-hidden="true">03</span>
+          <p>
+            The terminal panel shows the approval state, elapsed time, and the
+            captured output when the command completes.
+          </p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Android Code Studio</span>
+        <span>Terminal welcome</span>
+      </footer>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

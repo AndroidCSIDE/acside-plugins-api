@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+
+<style>
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f3f3;
+  --card: #ffffff;
+  --border: rgba(0,0,0,.08);
+  --text: #1b1b1b;
+  --text-2: #616161;
+  --accent: #005fb8;
+  --accent-text: #fff;
+  --btn: #ffffff;
+  --btn-hover: #f5f5f5;
+  --track: rgba(0,0,0,.12);
+  --ok: #0f7b0f;
+  --warn: #9d5d00;
+  --err: #c42b1c;
+  --code-bg: #fafafa;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #202020;
+  --card: #2b2b2b;
+  --border: rgba(255,255,255,.09);
+  --text: #ffffff;
+  --text-2: #b5b5b5;
+  --accent: #4cc2ff;
+  --accent-text: #101820;
+  --btn: #2b2b2b;
+  --btn-hover: #353535;
+  --track: rgba(255,255,255,.14);
+  --ok: #6ccb5f;
+  --warn: #f5b84b;
+  --err: #ff8585;
+  --code-bg: #232323;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+}
+
+body { padding: 16px; }
+
+h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; color: var(--text-2); text-transform: uppercase; letter-spacing: .4px; }
+.sub { color: var(--text-2); font-size: 13px; margin-bottom: 14px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+label { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 3px; }
+
+input, select {
+  width: 100%;
+  font: inherit;
+  padding: 7px 9px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--btn);
+  color: var(--text);
+}
+
+button {
+  font: inherit;
+  font-weight: 550;
+  padding: 7px 14px;
+  min-height: 34px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--btn);
+  color: var(--text);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) { background: var(--btn-hover); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+button.small { padding: 3px 10px; min-height: 26px; font-size: 12px; }
+
+.bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.bar .spacer { flex: 1; }
+
+#summary { font-size: 13px; color: var(--text-2); }
+#summary b { font-weight: 600; }
+.c-pass { color: var(--ok); }
+.c-warn { color: var(--warn); }
+.c-fail { color: var(--err); }
+
+.test { border-bottom: 1px solid var(--border); padding: 10px 0; }
+.test:last-child { border-bottom: 0; }
+
+.row { display: flex; gap: 10px; align-items: flex-start; }
+
+.icon {
+  width: 22px; height: 22px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--track);
+  font-size: 12px; color: #fff;
+  margin-top: 1px;
+}
+
+.test[data-status="running"] .icon { border-top-color: var(--accent); animation: spin .8s linear infinite; }
+.test[data-status="pass"] .icon { background: var(--ok); border-color: var(--ok); }
+.test[data-status="pass"] .icon::before { content: "✓"; }
+.test[data-status="warn"] .icon { background: var(--warn); border-color: var(--warn); }
+.test[data-status="warn"] .icon::before { content: "!"; }
+.test[data-status="fail"] .icon { background: var(--err); border-color: var(--err); }
+.test[data-status="fail"] .icon::before { content: "✕"; }
+.test[data-status="skip"] .icon { background: var(--text-2); border-color: var(--text-2); }
+.test[data-status="skip"] .icon::before { content: "–"; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.main { flex: 1; min-width: 0; }
+.title { font-weight: 550; }
+.api { font: 12px Consolas, monospace; color: var(--text-2); }
+.note { font-size: 12px; color: var(--text-2); margin-top: 2px; overflow-wrap: anywhere; }
+.test[data-status="fail"] .note { color: var(--err); }
+.test[data-status="warn"] .note { color: var(--warn); }
+
+details { margin-top: 6px; }
+summary { cursor: pointer; font-size: 12px; color: var(--text-2); }
+
+pre {
+  margin: 6px 0 0;
+  padding: 10px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: 12px/1.5 Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+@media (max-width: 480px) { body { padding: 10px; } }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; } }
+</style>
+</head>
+
+<body>
+
+<h1>Gradle API Tester</h1>
+<div class="sub">Calls every <code>acs.gradle</code> method and checks the result shape. Open a Gradle project first.</div>
+
+<div class="card">
+  <h2>Project</h2>
+  <div id="proj">Loading…</div>
+</div>
+
+<div class="card">
+  <h2>Test inputs</h2>
+  <div class="grid">
+    <div>
+      <label for="in-project">Project path</label>
+      <select id="in-project"><option value="">(root / default)</option></select>
+    </div>
+    <div>
+      <label for="in-config">Configuration</label>
+      <input id="in-config" value="compileClasspath" spellcheck="false" autocapitalize="off">
+    </div>
+    <div>
+      <label for="in-sourceset">Source set</label>
+      <input id="in-sourceset" value="main" spellcheck="false" autocapitalize="off">
+    </div>
+    <div>
+      <label for="in-task">Task to run</label>
+      <input id="in-task" value="help" spellcheck="false" autocapitalize="off">
+    </div>
+    <div>
+      <label for="in-args">Extra args</label>
+      <input id="in-args" placeholder="--console=plain" spellcheck="false" autocapitalize="off">
+    </div>
+  </div>
+  <div class="sub" style="margin:8px 0 0">
+    For a meaningful cancel test, set the task to something longer than <code>help</code>, such as <code>assembleDebug</code>.
+  </div>
+</div>
+
+<div class="bar">
+  <button id="all" class="primary">Run all</button>
+  <button id="copy">Copy report</button>
+  <span class="spacer"></span>
+  <span id="summary">Not run yet</span>
+</div>
+
+<div class="card" id="tests"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+/* ---------- Theme ---------- */
+
+let themeUpdates = 0;
+
+function applyTheme(theme) {
+  if (!theme || !['light', 'dark'].includes(theme.colorScheme)) return;
+  themeUpdates++;
+  const root = document.documentElement;
+  root.dataset.theme = theme.colorScheme;
+  if (theme.colors) {
+    root.style.setProperty('--bg', theme.colors.background);
+    root.style.setProperty('--card', theme.colors.surfaceContainer);
+    root.style.setProperty('--border', theme.colors.outlineVariant);
+    root.style.setProperty('--text', theme.colors.onBackground);
+    root.style.setProperty('--text-2', theme.colors.onSurfaceVariant);
+    root.style.setProperty('--accent', theme.colors.primary);
+    root.style.setProperty('--accent-text', theme.colors.onPrimary);
+  }
+}
+
+acs.ui.onDidChangeTheme(applyTheme);
+acs.ui.getTheme().then((t) => { if (themeUpdates === 0) applyTheme(t); }).catch(() => {});
+
+/* ---------- Helpers ---------- */
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function withTimeout(promise, ms, label) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(label + ' timed out after ' + Math.round(ms / 1000) + 's')), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+function check(cond, message) {
+  if (!cond) throw new Error(message);
+}
+
+const isStr = (v) => typeof v === 'string' && v.length > 0;
+const isStrOrNull = (v) => v === null || typeof v === 'string';
+const tail = (s, n) => (s.length > n ? '…' + s.slice(-n) : s);
+const errText = (e) => (e && e.message ? e.message : String(e));
+
+const pass = (note, data) => ({ status: 'pass', note, data });
+const warn = (note, data) => ({ status: 'warn', note, data });
+const skip = (note) => ({ status: 'skip', note });
+
+/* ---------- Shared context ---------- */
+
+const ctx = { info: null, isGradle: false, projects: [], tasks: [] };
+
+async function refreshProject() {
+  ctx.info = await acs.project.getInfo();
+  ctx.isGradle = !!(ctx.info && ctx.info.isOpen && ctx.info.isGradleProject);
+  const p = ctx.info;
+  $('proj').textContent = !p.isOpen
+    ? 'No project is open.'
+    : (p.name || '(unnamed)') + ' · type: ' + p.type +
+      ' · gradle: ' + p.isGradleProject +
+      ' · wrapper: ' + p.hasGradleWrapper +
+      ' · build file: ' + p.hasGradleBuild;
+  return ctx.info;
+}
+
+function inputs() {
+  const project = $('in-project').value || undefined;
+  return {
+    projectPath: project,
+    configuration: $('in-config').value.trim() || undefined,
+    sourceSet: $('in-sourceset').value.trim() || undefined,
+    task: $('in-task').value.trim() || 'help',
+    args: $('in-args').value.trim() ? $('in-args').value.trim().split(/\s+/) : []
+  };
+}
+
+function runRequest() {
+  const i = inputs();
+  const req = { tasks: [i.task] };
+  if (i.args.length) req.args = i.args;
+  if (i.projectPath) req.projectPath = i.projectPath;
+  return req;
+}
+
+/* ---------- Validators ---------- */
+
+function validateClasspath(cp) {
+  check(cp && typeof cp === 'object', 'result is not an object');
+  check(isStr(cp.projectPath), 'projectPath missing');
+  check(Array.isArray(cp.entries), 'entries is not an array');
+
+  cp.entries.forEach((e, i) => {
+    check(isStr(e.jar), 'entries[' + i + '].jar missing');
+    check(isStrOrNull(e.sources), 'entries[' + i + '].sources must be string or null');
+    check(isStrOrNull(e.javadoc), 'entries[' + i + '].javadoc must be string or null');
+    check(isStrOrNull(e.coordinates), 'entries[' + i + '].coordinates must be string or null');
+    check(e.scope === 'project' || e.scope === 'external', 'entries[' + i + '].scope invalid: ' + e.scope);
+  });
+
+  return {
+    total: cp.entries.length,
+    withSources: cp.entries.filter((e) => e.sources).length,
+    withJavadoc: cp.entries.filter((e) => e.javadoc).length,
+    external: cp.entries.filter((e) => e.scope === 'external').length,
+    project: cp.entries.filter((e) => e.scope === 'project').length
+  };
+}
+
+function validateTasks(list) {
+  check(Array.isArray(list), 'result is not an array');
+  list.forEach((t, i) => {
+    check(isStr(t.path), 'tasks[' + i + '].path missing');
+    check(isStr(t.name), 'tasks[' + i + '].name missing');
+    check(isStrOrNull(t.group), 'tasks[' + i + '].group must be string or null');
+    check(isStrOrNull(t.description), 'tasks[' + i + '].description must be string or null');
+  });
+}
+
+/* Runs a task and collects events. Listeners are attached as soon as runTask resolves. */
+async function startRun(req) {
+  const handle = await acs.gradle.runTask(req);
+  check(isStr(handle.runId), 'handle.runId missing');
+  ['onOutput', 'onProgress', 'onFinish', 'cancel'].forEach((m) =>
+    check(typeof handle[m] === 'function', 'handle.' + m + ' is not a function'));
+
+  const run = { handle, out: '', stderr: 0, progress: [], result: null };
+
+  run.finished = new Promise((resolve) => {
+    handle.onFinish((r) => { run.result = r; resolve(r); });
+  });
+  handle.onOutput((d, s) => { run.out += d; if (s === 'stderr') run.stderr++; });
+  handle.onProgress((e) => run.progress.push(e));
+
+  return run;
+}
+
+/* ---------- Tests ---------- */
+
+const tests = [
+  {
+    id: 'project',
+    title: 'Project is a Gradle project',
+    api: 'acs.project.getInfo()',
+    async run() {
+      const p = await refreshProject();
+      check(p.isOpen, 'No project is open. Open a project and run again.');
+      if (!p.isGradleProject) {
+        return warn('Not a Gradle project. Gradle tests are skipped; the non-Gradle check will run.', p);
+      }
+      return pass('type=' + p.type + ', wrapper=' + p.hasGradleWrapper + ', gradlePath=' + p.gradlePath, p);
+    }
+  },
+  {
+    id: 'info',
+    title: 'Gradle info',
+    api: 'acs.gradle.getInfo()',
+    async run() {
+      if (!ctx.isGradle) return skip('Not a Gradle project');
+      const info = await acs.gradle.getInfo();
+      check(info !== null, 'resolved null in a Gradle project');
+      check(isStr(info.path), 'path missing');
+      check(isStrOrNull(info.version), 'version must be string or null');
+      check(typeof info.hasWrapper === 'boolean', 'hasWrapper must be boolean');
+      check(isStrOrNull(info.jvm), 'jvm must be string or null');
+      const states = ['idle', 'syncing', 'building', 'success', 'failed'];
+      check(states.includes(info.syncState), 'syncState invalid: ' + info.syncState);
+      if (!info.version) return warn('version is null (Gradle may not be resolved yet)', info);
+      return pass('Gradle ' + info.version + ', JVM ' + (info.jvm || 'unknown') + ', state ' + info.syncState, info);
+    }
+  },
+  {
+    id: 'projects',
+    title: 'Projects and subprojects',
+    api: 'acs.gradle.getProjects()',
+    async run() {
+      if (!ctx.isGradle) return skip('Not a Gradle project');
+      const list = await acs.gradle.getProjects();
+      check(Array.isArray(list), 'result is not an array');
+      check(list.length > 0, 'no projects returned');
+      list.forEach((p, i) => {
+        check(isStr(p.path), 'projects[' + i + '].path missing');
+        check(typeof p.name === 'string', 'projects[' + i + '].name missing');
+        check(isStr(p.dir), 'projects[' + i + '].dir missing');
+      });
+      ctx.projects = list;
+
+      const sel = $('in-project');
+      const current = sel.value;
+      sel.innerHTML = '';
+      sel.add(new Option('(root / default)', ''));
+      list.forEach((p) => sel.add(new Option(p.path + ' (' + p.name + ')', p.path)));
+      sel.value = current;
+
+      return pass(list.length + ' project(s): ' + list.map((p) => p.path).join(', '), list);
+    }
+  },
+  {
+    id: 'classpath',
+    title: 'Classpath (defaults)',
+    api: 'acs.gradle.getClasspath()',
+    async run() {
+      if (!ctx.isGradle) return skip('Not a Gradle project');
+      const cp = await withTimeout(acs.gradle.getClasspath(), 120000, 'getClasspath');
+      check(cp !== null, 'resolved null in a Gradle project');
+      const s = validateClasspath(cp);
+      const text = s.total + ' entries (' + s.external + ' external, ' + s.project + ' project), ' +
+        s.withSources + ' with sources, ' + s.withJavadoc + ' with javadoc';
+      if (s.total === 0) {
+        if (!ctx.projects.length) ctx.projects = await acs.gradle.getProjects();
+        const alternatives = [];
+        for (const p of ctx.projects.slice(0, 12)) {
+          if (p.path === cp.projectPath) continue;
+          const other = await acs.gradle.getClasspath({ projectPath: p.path });
+          if (other && other.entries.length) {
+            alternatives.push(p.path + ' (' + other.entries.length + ')');
+          }
+        }
+        const hint = alternatives.length
+          ? ' These modules have entries: ' + alternatives.join(', ')
+          : ' No other module has entries either.';
+        return warn(
+          'Classpath is empty for ' + cp.projectPath + '.' + hint + ' ' + text,
+          { projectPath: cp.projectPath, alternatives }
+        );
+      }
+      if (s.external > 0 && s.withSources === 0) {
+        return warn('No source jars reported. They may not be downloaded yet. ' + text, { stats: s, sample: cp.entries.slice(0, 3) });
+      }
+      return pass(text, { stats: s, sample: cp.entries.slice(0, 3) });
+    }
+  },
+  {
+    id: 'classpath-opts',
+    title: 'Classpath (with options)',
+    api: 'acs.gradle.getClasspath({ projectPath, configuration, sourceSet })',
+    async run() {
+      if (!ctx.isGradle) return skip('Not a Gradle project');
+      const i = inputs();
+      const options = {};
+      if (i.projectPath) options.projectPath = i.projectPath;
+      if (i.configuration) options.configuration = i.configuration;
+      if (i.sourceSet) options.sourceSet = i.sourceSet;
+
+      const cp = await withTimeout(acs.gradle.getClasspath(options), 120000, 'getClasspath');
+      if (cp === null) {
+        return warn('Resolved null for ' + JSON.stringify(options) + '. The configuration or source set may not exist in this project.');
+      }
+      const s = validateClasspath(cp);
+      if (options.projectPath && cp.projectPath !== options.projectPath) {
+        throw new Error('projectPath mismatch: asked ' + options.projectPath + ', got ' + cp.projectPath);
+      }
+      return pass(JSON.stringify(options) + ' → ' + s.total + ' entries', { options, stats: s, sample: cp.entries.slice(0, 3) });
+    }
+  },
+  {
+    id: 'classpath-all',
+    title: 'Classpath by project',
+    api: 'acs.gradle.getClasspath({ projectPath }) for each project',
+    async run() {
+      if (!ctx.isGradle) return skip('Not a Gradle project');
+      if (!ctx.projects.length) ctx.projects = await acs.gradle.getProjects();
+
+      const rows = [];
+      const data = {};
+      for (const p of ctx.projects.slice(0, 12)) {
+        const cp = await withTimeout(acs.gradle.getClasspath({ projectPath: p.path }), 120000, 'getClasspath ' + p.path);
+        const count = cp && Array.isArray(cp.entries) ? cp.entries.length : -1;
+        rows.push(p.path + ': ' + (count < 0 ? 'null' : count));
+        data[p.path] = cp && Array.isArray(cp.entries)
+          ? { entries: count, withSources: cp.entries.filter((e) => e.sources).length }
+          : null;
+      }
+
+      const withEntries = rows.filter((r) => !r.endsWith(': 0') && !r.endsWith(': null'));
+      const note = rows.join(' · ');
+      return { status: withEntries.length ? 'pass' : 'warn', note, data };
+    }
+  },
+  {
+    id: 'tasks',
+    title: 'List tasks',
+    api: 'acs.gradle.getTasks()',
+    async run() {
+      if (!ctx.isGradle) return skip('Not a Gradle project');
+      const list = await withTimeout(acs.gradle.getTasks(), 120000, 'getTasks');
+      validateTasks(list);
+      ctx.tasks = list;
+      if (list.length === 0) return warn('No tasks returned');
+      const groups = Array.from(new Set(list.map((t) => t.group).filter(Boolean)));
+      return pass(list.length + ' tasks in ' + groups.length + ' group(s)', { groups, sample: list.slice(0, 5) });
+    }
+  },
+  {
+    id: 'tasks-filter',
+    title: 'List tasks (filters)',
+    api: 'acs.gradle.getTasks({ projectPath, group })',
+    async run() {
+      if (!ctx.isGradle) return skip('Not a Gradle project');
+      if (!ctx.tasks.length) ctx.tasks = await acs.gradle.getTasks();
+      check(ctx.tasks.length > 0, 'need tasks from the previous test');
+
+      const notes = [];
+      const data = {};
+
+      const group = (ctx.tasks.find((t) => t.group) || {}).group;
+      if (group) {
+        const byGroup = await acs.gradle.getTasks({ group });
+        validateTasks(byGroup);
+        const wrong = byGroup.filter((t) => t.group !== group);
+        check(wrong.length === 0, wrong.length + ' task(s) outside group "' + group + '"');
+        check(byGroup.length <= ctx.tasks.length, 'group filter returned more tasks than the unfiltered list');
+        notes.push('group "' + group + '": ' + byGroup.length);
+        data.group = { name: group, count: byGroup.length };
+      } else {
+        notes.push('no task has a group, group filter not tested');
+      }
+
+      const sub = ctx.projects.find((p) => p.path !== ':');
+      if (sub) {
+        const bySub = await acs.gradle.getTasks({ projectPath: sub.path });
+        validateTasks(bySub);
+        const wrong = bySub.filter((t) => !t.path.startsWith(sub.path + ':'));
+        check(wrong.length === 0, wrong.length + ' task(s) outside project ' + sub.path + ' (e.g. ' + (wrong[0] && wrong[0].path) + ')');
+        notes.push(sub.path + ': ' + bySub.length);
+        data.project = { path: sub.path, count: bySub.length };
+      } else {
+        notes.push('single-project build, projectPath filter not tested');
+      }
+
+      const status = group || sub ? 'pass' : 'skip';
+      return { status, note: notes.join(' · '), data };
+    }
+  },
+  {
+    id: 'run',
+    title: 'Run a task',
+    api: 'acs.gradle.runTask({ tasks, args, projectPath })',
+    async run() {
+      if (!ctx.isGradle) return skip('Not a Gradle project');
+      const req = runRequest();
+      const run = await startRun(req);
+      const result = await withTimeout(run.finished, 300000, 'onFinish (listeners attach after runTask resolves, so an early finish can be missed)');
+
+      check(typeof result.success === 'boolean', 'result.success must be boolean');
+      check(typeof result.durationMs === 'number', 'result.durationMs must be number');
+
+      const data = {
+        request: req,
+        runId: run.handle.runId,
+        result,
+        progressEvents: run.progress.length,
+        outputChars: run.out.length,
+        outputTail: tail(run.out, 1500)
+      };
+      check(result.success, 'Task failed: ' + (result.error || 'no error message'));
+
+      if (run.out.length === 0) return warn('Succeeded in ' + result.durationMs + ' ms but onOutput delivered nothing', data);
+      return pass('Succeeded in ' + result.durationMs + ' ms, ' + run.out.length + ' output chars, ' + run.progress.length + ' progress event(s)', data);
+    }
+  },
+  {
+    id: 'cancel',
+    title: 'Cancel a running task',
+    api: 'handle.cancel()',
+    async run() {
+      if (!ctx.isGradle) return skip('Not a Gradle project');
+      const req = runRequest();
+      const run = await startRun(req);
+      const res = await run.handle.cancel();
+      check(res && typeof res.cancelled === 'boolean', 'cancel() must resolve { cancelled: boolean }');
+
+      const result = await withTimeout(run.finished, 60000, 'onFinish after cancel');
+      const data = { request: req, cancel: res, result, outputTail: tail(run.out, 800) };
+
+      if (!res.cancelled) {
+        return warn('cancel() returned cancelled=false. The task may have finished already. Try a longer task.', data);
+      }
+      if (result.success) {
+        return warn('Cancelled, but onFinish reported success=true', data);
+      }
+      return pass('Cancelled after ' + result.durationMs + ' ms, onFinish fired with success=false', data);
+    }
+  },
+  {
+    id: 'subscribe',
+    title: 'Model change subscription',
+    api: 'acs.gradle.onDidChangeModel()',
+    async run() {
+      const un = acs.gradle.onDidChangeModel(() => {});
+      check(typeof un === 'function', 'must return an unsubscribe function');
+      un();
+      un();
+      return pass('Subscribe and double unsubscribe did not throw');
+    }
+  },
+  {
+    id: 'sync',
+    title: 'Sync the Gradle model',
+    api: 'acs.gradle.sync()',
+    async run() {
+      if (!ctx.isGradle) return skip('Not a Gradle project');
+
+      let fired = 0;
+      const un = acs.gradle.onDidChangeModel(() => { fired++; });
+
+      try {
+        const before = await acs.gradle.getInfo();
+        const res = await withTimeout(acs.gradle.sync(), 600000, 'sync');
+        check(res && typeof res.success === 'boolean', 'sync() must resolve { success: boolean }');
+        await sleep(1500);
+        const after = await acs.gradle.getInfo();
+
+        const data = { result: res, modelChangeEvents: fired, stateBefore: before && before.syncState, stateAfter: after && after.syncState };
+        check(res.success, 'sync() resolved success=false');
+
+        if (after && !['success', 'idle'].includes(after.syncState)) {
+          return warn('Sync succeeded but syncState is "' + after.syncState + '" afterwards', data);
+        }
+        if (fired === 0) {
+          return warn('Sync succeeded but onDidChangeModel never fired. This is fine if the model did not change.', data);
+        }
+        return pass('Sync succeeded, onDidChangeModel fired ' + fired + ' time(s), state ' + data.stateBefore + ' → ' + data.stateAfter, data);
+      } finally {
+        un();
+      }
+    }
+  },
+  {
+    id: 'non-gradle',
+    title: 'Behaviour outside a Gradle project',
+    api: 'getInfo / getClasspath → null; others reject or return empty',
+    async run() {
+      if (ctx.isGradle) return skip('This is a Gradle project. Open a non-Gradle project to run this check.');
+      const out = {};
+
+      const info = await acs.gradle.getInfo();
+      check(info === null, 'getInfo() should resolve null, got ' + JSON.stringify(info));
+      out.getInfo = null;
+
+      const cp = await acs.gradle.getClasspath();
+      check(cp === null, 'getClasspath() should resolve null, got ' + JSON.stringify(cp));
+      out.getClasspath = null;
+
+      const probe = async (name, fn) => {
+        try { out[name] = { resolved: await fn() }; } catch (e) { out[name] = { rejected: errText(e) }; }
+      };
+      await probe('getProjects', () => acs.gradle.getProjects());
+      await probe('getTasks', () => acs.gradle.getTasks());
+      await probe('runTask', async () => {
+        const h = await acs.gradle.runTask({ tasks: ['help'] });
+        await h.cancel().catch(() => {});
+        return 'a handle was returned';
+      });
+
+      if (out.runTask.resolved) {
+        return warn('runTask() returned a handle outside a Gradle project. Expected a rejection.', out);
+      }
+      return pass('getInfo and getClasspath resolved null; other methods did not hang', out);
+    }
+  }
+];
+
+/* ---------- UI ---------- */
+
+const results = {};
+const els = {};
+
+function buildList() {
+  const root = $('tests');
+  tests.forEach((t) => {
+    const el = document.createElement('div');
+    el.className = 'test';
+    el.dataset.status = 'pending';
+    el.innerHTML =
+      '<div class="row">' +
+        '<div class="icon"></div>' +
+        '<div class="main">' +
+          '<div class="title"></div>' +
+          '<div class="api"></div>' +
+          '<div class="note">Not run</div>' +
+          '<details hidden><summary>Details</summary><pre></pre></details>' +
+        '</div>' +
+        '<button class="small">Run</button>' +
+      '</div>';
+    el.querySelector('.title').textContent = t.title;
+    el.querySelector('.api').textContent = t.api;
+    el.querySelector('button').onclick = () => runOne(t);
+    root.appendChild(el);
+    els[t.id] = el;
+  });
+}
+
+function setResult(t, r) {
+  results[t.id] = r;
+  const el = els[t.id];
+  el.dataset.status = r.status;
+  el.querySelector('.note').textContent = r.note || '';
+
+  const details = el.querySelector('details');
+  if (r.data !== undefined) {
+    el.querySelector('pre').textContent = JSON.stringify(r.data, null, 2);
+    details.hidden = false;
+  } else {
+    details.hidden = true;
+  }
+  updateSummary();
+}
+
+async function runOne(t) {
+  setResult(t, { status: 'running', note: 'Running…' });
+  const t0 = performance.now();
+
+  let r;
+  try {
+    r = await t.run();
+  } catch (e) {
+    r = { status: 'fail', note: errText(e) };
+  }
+
+  r.ms = Math.round(performance.now() - t0);
+  r.note = (r.note || '') + ' (' + r.ms + ' ms)';
+  setResult(t, r);
+}
+
+function updateSummary() {
+  const count = { pass: 0, warn: 0, fail: 0, skip: 0 };
+  Object.values(results).forEach((r) => { if (count[r.status] !== undefined) count[r.status]++; });
+  const ran = count.pass + count.warn + count.fail + count.skip;
+  $('summary').innerHTML = ran === 0
+    ? 'Not run yet'
+    : '<b class="c-pass">' + count.pass + ' pass</b> · <b class="c-warn">' + count.warn + ' warn</b> · <b class="c-fail">' +
+      count.fail + ' fail</b> · ' + count.skip + ' skipped';
+}
+
+let busy = false;
+
+async function runAll() {
+  if (busy) return;
+  busy = true;
+  $('all').disabled = true;
+  for (const k of Object.keys(results)) delete results[k];
+  tests.forEach((t) => {
+    els[t.id].dataset.status = 'pending';
+    els[t.id].querySelector('.note').textContent = 'Waiting';
+    els[t.id].querySelector('details').hidden = true;
+  });
+  updateSummary();
+
+  for (const t of tests) await runOne(t);
+
+  $('all').disabled = false;
+  busy = false;
+}
+
+function report() {
+  const lines = ['Gradle API test report', ''];
+  tests.forEach((t) => {
+    const r = results[t.id];
+    lines.push('[' + (r ? r.status.toUpperCase() : 'NOT RUN') + '] ' + t.title + ': ' + t.api);
+    if (r && r.note) lines.push('    ' + r.note);
+  });
+  return lines.join('\n');
+}
+
+$('all').onclick = runAll;
+
+$('copy').onclick = async () => {
+  const text = report();
+  try {
+    await navigator.clipboard.writeText(text);
+    $('summary').textContent = 'Report copied';
+  } catch (e) {
+    console.log(text);
+    $('summary').textContent = 'Copy failed. Report printed to the console.';
+  }
+};
+
+buildList();
+refreshProject().catch((e) => { $('proj').textContent = 'Could not read project info: ' + errText(e); });
+</script>
+
+</body>
+</html>

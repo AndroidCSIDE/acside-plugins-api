@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "none",
+    "ignoreDeprecations": "6.0",
+    "rootDir": "./examples/markdown-tools",
+    "outFile": "examples/markdown-tools/plugin.js",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmitOnError": true,
+    "types": []
+  },
+  "files": [
+    "acs-plugin-api.d.ts",
+    "examples/markdown-tools/plugin.ts"
+  ]
+}

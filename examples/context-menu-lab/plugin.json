@@ -1,0 +1,99 @@
+{
+  "name": "context-menu-lab",
+  "displayName": "Context Menu Lab",
+  "description": "Adds a drawer tab with an XML icon and nested text-selection menus",
+  "version": "1.0.0",
+  "author": "ACS Plugin Example",
+  "readme": "README.md",
+  "contributes": {
+    "views": {
+      "editorDrawer": [
+        {
+          "id": "lab",
+          "title": "Menu Lab",
+          "entry": "ui/index.html",
+          "iconPath": "icons/build.xml",
+          "order": 2
+        }
+      ]
+    },
+    "editorContextMenu": [
+      {
+        "id": "toolbox",
+        "title": "Toolbox",
+        "iconPath": "icons/build.xml",
+        "order": 5,
+        "children": [
+          {
+            "id": "selection",
+            "title": "Selection",
+            "iconPath": "icons/edit.xml",
+            "order": 10,
+            "children": [
+              {
+                "id": "wrapBold",
+                "title": "Wrap in bold",
+                "iconPath": "icons/edit.xml",
+                "order": 10,
+                "action": "context-menu-lab.wrapBold"
+              },
+              {
+                "id": "wrapCode",
+                "title": "Wrap in code",
+                "iconPath": "icons/code.xml",
+                "order": 20,
+                "action": "context-menu-lab.wrapCode"
+              },
+              {
+                "id": "formatting",
+                "title": "More formatting",
+                "iconPath": "icons/bolt.xml",
+                "order": 30,
+                "children": [
+                  {
+                    "id": "uppercase",
+                    "title": "Uppercase selection",
+                    "order": 10,
+                    "action": "context-menu-lab.uppercase"
+                  },
+                  {
+                    "id": "lowercase",
+                    "title": "Lowercase selection",
+                    "order": 20,
+                    "action": "context-menu-lab.lowercase"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inspect",
+            "title": "Inspect",
+            "iconPath": "icons/search.xml",
+            "order": 20,
+            "children": [
+              {
+                "id": "selectionInfo",
+                "title": "Show selection info",
+                "iconPath": "icons/search.xml",
+                "order": 10,
+                "action": "context-menu-lab.showSelectionInfo"
+              },
+              {
+                "id": "dialog",
+                "title": "Show plugin dialog",
+                "iconPath": "icons/build.xml",
+                "order": 20,
+                "pluginConfig": {
+                  "runtime": "javascript",
+                  "script": "plugin.js",
+                  "function": "showDialog"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

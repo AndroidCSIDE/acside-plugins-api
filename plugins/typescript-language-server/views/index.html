@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Web Language Servers</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<h1>Web Language Servers</h1>
+
+<div class="sub">
+  Adds completion, diagnostics and hover docs for TypeScript, JavaScript and HTML files.
+  Missing components are installed automatically, and you approve each command.
+</div>
+
+<div class="card">
+
+  <div class="step" id="s-node">
+    <div class="icon"></div>
+    <div class="label">
+      Node.js &amp; npm
+      <div class="hint" id="h-node">Waiting</div>
+    </div>
+  </div>
+
+  <div class="step" id="s-pkg">
+    <div class="icon"></div>
+    <div class="label">
+      TypeScript, JavaScript &amp; HTML servers
+      <div class="hint" id="h-pkg">Waiting</div>
+    </div>
+  </div>
+
+  <div class="step" id="s-reg">
+    <div class="icon"></div>
+    <div class="label">
+      Register with editor
+      <div class="hint" id="h-reg">Waiting</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="bar" id="bar"><i></i></div>
+<div id="msg"></div>
+
+<details>
+  <summary>Details</summary>
+  <div id="log"></div>
+</details>
+
+<div class="actions">
+  <button id="skip">Not now</button>
+  <button id="go" class="primary">Install</button>
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>

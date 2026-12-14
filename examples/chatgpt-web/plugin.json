@@ -1,0 +1,20 @@
+{
+  "name": "chatgpt-web",
+  "displayName": "ChatGPT Web",
+  "description": "Opens ChatGPT in an editor drawer tab",
+  "version": "1.0.0",
+  "author": "ACS Plugin Example",
+  "readme": "README.md",
+  "contributes": {
+    "views": {
+      "editorDrawer": [
+        {
+          "id": "chatgpt",
+          "title": "ChatGPT",
+          "entry": "ui/index.html",
+          "icon": "extension"
+        }
+      ]
+    }
+  }
+}

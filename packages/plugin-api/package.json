@@ -1,0 +1,34 @@
+{
+  "name": "@acside/plugin-api",
+  "version": "0.1.0",
+  "description": "Type declarations for the Android Code Studio plugin API",
+  "author": "nullij",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AndroidCSIDE/acside-plugins-api.git#dev",
+    "directory": "packages/plugin-api"
+  },
+  "homepage": "https://github.com/AndroidCSIDE/acside-plugins-api/tree/dev",
+  "keywords": [
+    "android-code-studio",
+    "acs",
+    "plugin",
+    "typescript",
+    "types"
+  ],
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts"
+    }
+  },
+  "files": [
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

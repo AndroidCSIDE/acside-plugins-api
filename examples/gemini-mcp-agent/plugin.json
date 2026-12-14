@@ -1,0 +1,18 @@
+{
+  "name": "gemini-mcp-agent",
+  "displayName": "Gemini MCP Agent",
+  "description": "Chat with Gemini and connect tools from a stdio MCP server",
+  "version": "0.1.0",
+  "author": "",
+  "contributes": {
+    "views": {
+      "editorDrawer": [
+        {
+          "id": "gemini-agent",
+          "title": "Gemini Agent",
+          "entry": "index.html"
+        }
+      ]
+    }
+  }
+}

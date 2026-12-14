@@ -1,0 +1,44 @@
+{
+  "name": "markdown-tools",
+  "displayName": "Markdown Tools",
+  "description": "Markdown actions and a custom editor panel",
+  "version": "1.0.0",
+  "author": "Plugin Author",
+  "readme": "README.md",
+  "contributes": {
+    "views": {
+      "editorBottom": [
+        {
+          "id": "preview",
+          "title": "Markdown Tools",
+          "entry": "ui/index.html"
+        }
+      ],
+      "editorDrawer": [
+        {
+          "id": "projectInfo",
+          "title": "Project",
+          "entry": "ui/project.html",
+          "icon": "code"
+        }
+      ]
+    },
+    "fileIconThemes": [
+      {
+        "id": "sample",
+        "name": "Sample plugin icons",
+        "icons": {
+          "defaultFile": "ui/icons/file.svg",
+          "defaultFolder": "ui/icons/folder.svg",
+          "openFolder": "ui/icons/folder-open.svg",
+          "extensions": {
+            "mylang": "ui/icons/mylang.svg"
+          },
+          "fileNames": {
+            "readme.md": "ui/icons/readme.svg"
+          }
+        }
+      }
+    ]
+  }
+}
